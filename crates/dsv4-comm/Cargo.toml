@@ -1,0 +1,13 @@
+[package]
+name = "dsv4-comm"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+build = "build.rs"
+
+[dependencies]
+half.workspace = true
+libc.workspace = true
+tracing.workspace = true
+dsv4-core.workspace = true
+dsv4-cuda.workspace = true

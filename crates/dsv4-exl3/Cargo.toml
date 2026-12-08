@@ -1,0 +1,15 @@
+[package]
+name = "dsv4-exl3"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+half.workspace = true
+libc.workspace = true
+dsv4-core.workspace = true
+dsv4-cuda.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+dsv4-loader.workspace = true

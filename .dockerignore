@@ -1,0 +1,11 @@
+*
+!Cargo.toml
+!Cargo.lock
+!crates/
+!scripts/entrypoint.sh
+!LICENSE
+!NOTICE
+!THIRD_PARTY.md
+!third_party/LICENSES/
+**/target
+**/.DS_Store

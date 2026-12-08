@@ -1,0 +1,45 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/dsv4-core",
+    "crates/dsv4-cuda",
+    "crates/dsv4-loader",
+    "crates/dsv4-exl3",
+    "crates/dsv4-attn",
+    "crates/dsv4-comm",
+    "crates/dsv4-model",
+    "crates/dsv4-server",
+]
+
+[workspace.package]
+edition = "2021"
+version = "0.1.0"
+license = "Apache-2.0"
+
+[workspace.dependencies]
+dsv4-core = { path = "crates/dsv4-core" }
+dsv4-cuda = { path = "crates/dsv4-cuda" }
+dsv4-loader = { path = "crates/dsv4-loader" }
+dsv4-exl3 = { path = "crates/dsv4-exl3" }
+dsv4-attn = { path = "crates/dsv4-attn" }
+dsv4-comm = { path = "crates/dsv4-comm" }
+dsv4-model = { path = "crates/dsv4-model" }
+axum = "0.8"
+bytemuck = { version = "1.18", features = ["derive"] }
+clap = { version = "4", features = ["derive", "env"] }
+futures-util = "0.3"
+half = "2.4"
+libc = "0.2"
+memmap2 = "0.9"
+rayon = "1.10"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+thiserror = "2"
+tokio = { version = "1", features = ["full"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1

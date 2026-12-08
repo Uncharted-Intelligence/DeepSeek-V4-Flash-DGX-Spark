@@ -1,0 +1,10 @@
+# Pinned inputs. scripts/build.sh and scripts/download.sh read this file.
+
+# CUDA images for building and running dsv4-serve.
+CUDA_DEVEL_IMAGE=nvidia/cuda:13.0.2-devel-ubuntu24.04@sha256:5dc1bca23d05bd37b011be68ec470c03b403a5da07ec3a86e41af9470e9d0cc6
+CUDA_RUNTIME_IMAGE=nvidia/cuda:13.0.2-runtime-ubuntu24.04@sha256:6a0e31b59e70890446f2c17356d6efc0d54260090a8c63d6ca7c2ad049db95d2
+
+# Weights: DeepSeek-V4-Flash-0731, routed experts EXL3 2-bit, plus the FP6 overlay
+# in fp6/. Checked against model.sha256.
+MODEL_REPO=uncharted-intelligence/DeepSeek-V4-Flash-0731-EXL3-K2-calibrated-v1-fp6
+MODEL_REVISION=7b38e1c76cdf2554be4bcf8d7b68c53da7bc3965

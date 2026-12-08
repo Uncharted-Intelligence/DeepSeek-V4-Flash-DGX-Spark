@@ -1,0 +1,19 @@
+[package]
+name = "dsv4-model"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+bytemuck.workspace = true
+dsv4-attn.workspace = true
+dsv4-comm.workspace = true
+dsv4-core.workspace = true
+dsv4-cuda.workspace = true
+dsv4-exl3.workspace = true
+dsv4-loader.workspace = true
+half.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+tracing.workspace = true

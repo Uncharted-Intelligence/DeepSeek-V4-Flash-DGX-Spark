@@ -1,0 +1,811 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright (c) 2026 Uncharted Intelligence
+
+use std::ffi::c_int;
+
+#[repr(C)]
+#[derive(Debug, Clone, Copy, Default)]
+pub struct MoeBankDesc {
+    pub w13_trellis: u64,
+    pub w2_trellis: u64,
+    pub off1: u64,
+    pub off3: u64,
+    pub off2: u64,
+    pub k_gu: u64,
+    pub k_d: u64,
+    pub gu_suh: u64,
+    pub gu_svh: u64,
+    pub d_suh: u64,
+    pub d_svh: u64,
+    pub num_experts: i32,
+    pub hidden: i32,
+    pub inter_local: i32,
+    pub has_shared_slot: i32,
+    pub k_gu_mask: u32,
+    pub k_d_mask: u32,
+    pub codebook: i32,
+}
+
+#[repr(C)]
+#[derive(Debug, Clone, Copy)]
+pub struct MoeScratchDesc {
+    pub hs: u64,
+    pub act: u64,
+    pub ys: u64,
+    pub rt: u64,
+    pub ctr: u64,
+}
+
+extern "C" {
+    pub fn dsv4_exl3_cublas_create(out_handle: *mut u64, ws_ptr: u64, ws_bytes: usize) -> c_int;
+    pub fn dsv4_exl3_cublas_destroy(handle: u64) -> c_int;
+
+    pub fn dsv4_exl3_moe_init_kernels();
+    pub fn dsv4_exl3_ops_init_kernels();
+    pub fn dsv4_exl3_wfmt_init_kernels();
+
+    pub fn dsv4_exl3_moe_prefill_query_occupancy(
+        set_idx: c_int,
+        variant: c_int,
+        obi: c_int,
+        out_5: *mut c_int,
+    ) -> c_int;
+
+    pub fn dsv4_exl3_moe_scratch_elems(
+        hidden: c_int,
+        inter_local: c_int,
+        out_hs_f16: *mut usize,
+        out_act_f16: *mut usize,
+        out_ys_f32: *mut usize,
+        out_rt_i32: *mut usize,
+        out_ctr_i32: *mut usize,
+    );
+
+    pub fn dsv4_exl3_moe_prep_launch(
+        x_bf16: u64,
+        x_stride: c_int,
+        ids_i32: u64,
+        ids_stride: c_int,
+        w_f32: u64,
+        w_stride: c_int,
+        perm_i64: u64,
+        pad_u8: u64,
+        rows: c_int,
+        hidden: c_int,
+        topk: c_int,
+        num_experts: c_int,
+        union_top5: c_int,
+        x16_out: u64,
+        sel_i32_out: u64,
+        rw16_out: u64,
+        stream: u64,
+    ) -> c_int;
+
+    pub fn dsv4_exl3_moe_grouped_pipe_run_modes(
+        bank: *const MoeBankDesc,
+        scratch: *const MoeScratchDesc,
+        x_bf16: u64,
+        x_stride: c_int,
+        ids_i32: u64,
+        ids_stride: c_int,
+        weights_f32: u64,
+        w_stride: c_int,
+        perm_i64: u64,
+        pad_u8: u64,
+        out_bf16: u64,
+        out_stride: c_int,
+        rows: c_int,
+        topk: c_int,
+        swiglu_limit: f32,
+        wide_down_tile: c_int,
+        union_top5: c_int,
+        prefill_mode: c_int,
+        shared_ws_ptr: u64,
+        shared_ws_bytes: usize,
+        cublas_handle: u64,
+        stream: u64,
+    ) -> c_int;
+
+    pub fn dsv4_exl3_moe_decode_stage(
+        bank: *const MoeBankDesc,
+        scratch: *const MoeScratchDesc,
+        x_bf16: u64,
+        x_stride: c_int,
+        ids_i32: u64,
+        ids_stride: c_int,
+        weights_f32: u64,
+        w_stride: c_int,
+        perm_i64: u64,
+        pad_u8: u64,
+        out_bf16: u64,
+        out_stride: c_int,
+        rows: c_int,
+        topk: c_int,
+        swiglu_limit: f32,
+        wide_down_tile: c_int,
+        union_top5: c_int,
+        decode_stage: c_int,
+        stream: u64,
+    ) -> c_int;
+
+    pub fn dsv4_exl3_moe_grouped_pipe_run_ex(
+        bank: *const MoeBankDesc,
+        scratch: *const MoeScratchDesc,
+        x_bf16: u64,
+        x_stride: c_int,
+        ids_i32: u64,
+        ids_stride: c_int,
+        weights_f32: u64,
+        w_stride: c_int,
+        perm_i64: u64,
+        pad_u8: u64,
+        out_bf16: u64,
+        out_stride: c_int,
+        rows: c_int,
+        topk: c_int,
+        swiglu_limit: f32,
+        wide_down_tile: c_int,
+        union_top5: c_int,
+        shared_ws_ptr: u64,
+        shared_ws_bytes: usize,
+        cublas_handle: u64,
+        stream: u64,
+    ) -> c_int;
+
+    pub fn dsv4_exl3_moe_grouped_pipe_run_v4_staged(
+        bank: *const MoeBankDesc,
+        scratch: *const MoeScratchDesc,
+        x_bf16: u64,
+        x_stride: c_int,
+        ids_i32: u64,
+        ids_stride: c_int,
+        weights_f32: u64,
+        w_stride: c_int,
+        perm_i64: u64,
+        pad_u8: u64,
+        out_bf16: u64,
+        out_stride: c_int,
+        add_in_bf16: u64,
+        rows: c_int,
+        topk: c_int,
+        swiglu_limit: f32,
+        wide_down_tile: c_int,
+        union_mode: c_int,
+        decode_stage: c_int,
+        shared_ws_ptr: u64,
+        shared_ws_bytes: usize,
+        cublas_handle: u64,
+        stream: u64,
+    ) -> c_int;
+
+    pub fn dsv4_exl3_moe_grouped_pipe_run_v4(
+        bank: *const MoeBankDesc,
+        scratch: *const MoeScratchDesc,
+        x_bf16: u64,
+        x_stride: c_int,
+        ids_i32: u64,
+        ids_stride: c_int,
+        weights_f32: u64,
+        w_stride: c_int,
+        perm_i64: u64,
+        pad_u8: u64,
+        out_bf16: u64,
+        out_stride: c_int,
+        add_in_bf16: u64,
+        rows: c_int,
+        topk: c_int,
+        swiglu_limit: f32,
+        wide_down_tile: c_int,
+        union_mode: c_int,
+        shared_ws_ptr: u64,
+        shared_ws_bytes: usize,
+        cublas_handle: u64,
+        stream: u64,
+    ) -> c_int;
+
+    pub fn dsv4_exl3_moe_grouped_pipe_run(
+        bank: *const MoeBankDesc,
+        scratch: *const MoeScratchDesc,
+        x_bf16: u64,
+        x_stride: c_int,
+        ids_i32: u64,
+        ids_stride: c_int,
+        weights_f32: u64,
+        w_stride: c_int,
+        perm_i64: u64,
+        pad_u8: u64,
+        out_bf16: u64,
+        out_stride: c_int,
+        rows: c_int,
+        topk: c_int,
+        swiglu_limit: f32,
+        wide_down_tile: c_int,
+        union_top5: c_int,
+        stream: u64,
+    ) -> c_int;
+
+    pub fn dsv4_exl3_wfmt_dense_linear(
+        fmt: c_int,
+        weight_ptr: u64,
+        shift_ptr: u64,
+        marlin_scales_ptr: u64,
+        raw_e8m0_ptr: u64,
+        x_bf16: u64,
+        y_bf16: u64,
+        m: c_int,
+        n: c_int,
+        k: c_int,
+        scratch_ptr: u64,
+        scratch_bytes: usize,
+        ctr_i32: u64,
+        cublas_handle: u64,
+        stream: u64,
+    ) -> c_int;
+
+    pub fn dsv4_exl3_fp8_block128_batched_linear(
+        wgemm_fp8_ptr: u64,
+        raw_fp8_ptr: u64,
+        marlin_scales_ptr: u64,
+        raw_e8m0_ptr: u64,
+        x_bf16: u64,
+        y_bf16: u64,
+        m: c_int,
+        groups: c_int,
+        n_per_group: c_int,
+        k: c_int,
+        scratch_ptr: u64,
+        scratch_bytes: usize,
+        ctr_i32: u64,
+        cublas_handle: u64,
+        stream: u64,
+    ) -> c_int;
+
+    pub fn dsv4_exl3_wfmt_batched_linear_fmt(
+        fmt: c_int,
+        wgemm_codes_ptr: u64,
+        wgemm_shifts_ptr: u64,
+        marlin_scales_ptr: u64,
+        raw_e8m0_ptr: u64,
+        x_bf16: u64,
+        y_bf16: u64,
+        m: c_int,
+        groups: c_int,
+        n_per_group: c_int,
+        k: c_int,
+        scratch_ptr: u64,
+        scratch_bytes: usize,
+        ctr_i32: u64,
+        cublas_handle: u64,
+        stream: u64,
+    ) -> c_int;
+
+    pub fn dsv4_exl3_wfmt_batched_linear(
+        wgemm_codes_ptr: u64,
+        wgemm_shifts_ptr: u64,
+        marlin_scales_ptr: u64,
+        raw_e8m0_ptr: u64,
+        x_bf16: u64,
+        y_bf16: u64,
+        m: c_int,
+        groups: c_int,
+        n_per_group: c_int,
+        k: c_int,
+        scratch_ptr: u64,
+        scratch_bytes: usize,
+        ctr_i32: u64,
+        cublas_handle: u64,
+        stream: u64,
+    ) -> c_int;
+
+    pub fn dsv4_exl3_bf16_row_gemv(
+        x_bf16: u64,
+        w_bf16: u64,
+        out_ptr: u64,
+        rows: c_int,
+        k: c_int,
+        n: c_int,
+        out_f32: c_int,
+        stream: u64,
+    ) -> c_int;
+
+    pub fn dsv4_exl3_bf16_mask_token_rows(
+        logits_bf16: u64,
+        mask_u8: u64,
+        rows: c_int,
+        local_vocab: c_int,
+        local_tok_col: c_int,
+        stream: u64,
+    ) -> c_int;
+
+    pub fn dsv4_exl3_bf16_row_gemv_cublas(
+        x_bf16: u64,
+        w_bf16: u64,
+        out_ptr: u64,
+        rows: c_int,
+        k: c_int,
+        n: c_int,
+        out_f32: c_int,
+        split_ws_f32: u64,
+        split_ws_floats: usize,
+        split_ctr_i32: u64,
+        split_ctr_ints: usize,
+        sm_count: c_int,
+        cublas_handle: u64,
+        stream: u64,
+    ) -> c_int;
+
+    pub fn dsv4_exl3_bf16_row_gemv_ext(
+        x_bf16: u64,
+        w_bf16: u64,
+        out_ptr: u64,
+        rows: c_int,
+        k: c_int,
+        n: c_int,
+        out_f32: c_int,
+        split_ws_f32: u64,
+        split_ws_floats: usize,
+        split_ctr_i32: u64,
+        split_ctr_ints: usize,
+        sm_count: c_int,
+        stream: u64,
+    ) -> c_int;
+
+    pub fn dsv4_exl3_router_query_occupancy(
+        kind: c_int,
+        m_rows: c_int,
+        out_5: *mut c_int,
+    ) -> c_int;
+
+    pub fn dsv4_exl3_router_topk_ex(
+        x_bf16: u64,
+        w_bf16: u64,
+        bias_f32: u64,
+        bias_vl_f32: u64,
+        token_ids_i64: u64,
+        sentinel_lo: i64,
+        out_ids_i32: u64,
+        out_weights_f32: u64,
+        ws_f32: u64,
+        ws_floats_cap: usize,
+        counter_u32: u64,
+        rows: c_int,
+        num_experts: c_int,
+        hidden: c_int,
+        topk: c_int,
+        routed_scaling_factor: f32,
+        cublas_handle: u64,
+        stream: u64,
+    ) -> c_int;
+
+    pub fn dsv4_exl3_router_topk(
+        x_bf16: u64,
+        w_bf16: u64,
+        bias_f32: u64,
+        bias_vl_f32: u64,
+        token_ids_i64: u64,
+        sentinel_lo: i64,
+        out_ids_i32: u64,
+        out_weights_f32: u64,
+        ws_f32: u64,
+        ws_floats_cap: usize,
+        counter_u32: u64,
+        rows: c_int,
+        num_experts: c_int,
+        hidden: c_int,
+        topk: c_int,
+        routed_scaling_factor: f32,
+        stream: u64,
+    ) -> c_int;
+
+    pub fn dsv4_exl3_router_hash_gather(
+        x_bf16: u64,
+        gate_w_bf16: u64,
+        input_ids_i64: u64,
+        tid2eid_i32: u64,
+        rows: c_int,
+        hidden: c_int,
+        vocab_size: c_int,
+        num_experts: c_int,
+        top_k: c_int,
+        routed_scaling_factor: f32,
+        out_ids_i32: u64,
+        out_weights_f32: u64,
+        stream: u64,
+    ) -> c_int;
+
+    pub fn dsv4_exl3_mxfp8_bmm_ex(
+        x_bf16: u64,
+        x_row_stride: c_int,
+        x_grp_stride: c_int,
+        w_fp8: u64,
+        w_scale_ue8m0: u64,
+        out_bf16: u64,
+        out_row_stride: c_int,
+        out_grp_stride: c_int,
+        rows: c_int,
+        groups: c_int,
+        k: c_int,
+        n: c_int,
+        scale_row_block: c_int,
+        w_scratch_bf16: u64,
+        w_scratch_bytes: usize,
+        cublas_handle: u64,
+        stream: u64,
+    ) -> c_int;
+
+    pub fn dsv4_exl3_mxfp8_bmm(
+        x_bf16: u64,
+        x_row_stride: c_int,
+        x_grp_stride: c_int,
+        w_fp8: u64,
+        w_scale_ue8m0: u64,
+        out_bf16: u64,
+        out_row_stride: c_int,
+        out_grp_stride: c_int,
+        rows: c_int,
+        groups: c_int,
+        k: c_int,
+        n: c_int,
+        scale_row_block: c_int,
+        stream: u64,
+    ) -> c_int;
+
+    pub fn dsv4_exl3_mhc_post_collapse_norm(
+        x_bf16: u64,
+        residual_bf16: u64,
+        comb_f32: u64,
+        post_f32: u64,
+        pre_f32: u64,
+        norm_w_bf16: u64,
+        residual_out_bf16: u64,
+        layer_input_bf16: u64,
+        part_f32: u64,
+        counter_i32: u64,
+        rows: c_int,
+        hidden: c_int,
+        eps: f32,
+        stream: u64,
+    ) -> c_int;
+
+    pub fn dsv4_exl3_mhc_compute_mixes_fast(
+        residual_bf16: u64,
+        hc_fn_f32: u64,
+        hc_scale_f32: u64,
+        hc_base_f32: u64,
+        out_pre_f32: u64,
+        out_post_f32: u64,
+        out_comb_f32: u64,
+        part_f32: u64,
+        counter_u32: u64,
+        rows: c_int,
+        hidden: c_int,
+        hc_mult: c_int,
+        rms_eps: f32,
+        hc_eps: f32,
+        hc_post_alpha: f32,
+        sinkhorn_iters: c_int,
+        stream: u64,
+    ) -> c_int;
+
+    pub fn dsv4_exl3_mhc_compute_mixes_bf16(
+        residual_bf16: u64,
+        hc_fn_bf16: u64,
+        hc_scale_f32: u64,
+        hc_base_f32: u64,
+        out_pre_f32: u64,
+        out_post_f32: u64,
+        out_comb_f32: u64,
+        part_f32: u64,
+        counter_u32: u64,
+        rows: c_int,
+        hidden: c_int,
+        hc_mult: c_int,
+        rms_eps: f32,
+        hc_eps: f32,
+        hc_post_alpha: f32,
+        sinkhorn_iters: c_int,
+        stream: u64,
+    ) -> c_int;
+
+    pub fn dsv4_exl3_mhc_compute_mixes_bf16_stage(
+        stage: c_int,
+        residual_bf16: u64,
+        hc_fn_bf16: u64,
+        hc_scale_f32: u64,
+        hc_base_f32: u64,
+        out_pre_f32: u64,
+        out_post_f32: u64,
+        out_comb_f32: u64,
+        part_f32: u64,
+        counter_u32: u64,
+        rows: c_int,
+        hidden: c_int,
+        hc_mult: c_int,
+        rms_eps: f32,
+        hc_eps: f32,
+        hc_post_alpha: f32,
+        sinkhorn_iters: c_int,
+        stream: u64,
+    ) -> c_int;
+
+    pub fn dsv4_exl3_mhc_compute_mixes_fp8_stage(
+        stage: c_int,
+        residual_bf16: u64,
+        hc_fn_fp8: u64,
+        hc_fn_scale_f32: u64,
+        hc_scale_f32: u64,
+        hc_base_f32: u64,
+        out_pre_f32: u64,
+        out_post_f32: u64,
+        out_comb_f32: u64,
+        part_f32: u64,
+        counter_u32: u64,
+        rows: c_int,
+        hidden: c_int,
+        hc_mult: c_int,
+        rms_eps: f32,
+        hc_eps: f32,
+        hc_post_alpha: f32,
+        sinkhorn_iters: c_int,
+        stream: u64,
+    ) -> c_int;
+
+    pub fn dsv4_exl3_mhc_compute_mixes(
+        residual_bf16: u64,
+        hc_fn_f32: u64,
+        hc_scale_f32: u64,
+        hc_base_f32: u64,
+        out_pre_f32: u64,
+        out_post_f32: u64,
+        out_comb_f32: u64,
+        rows: c_int,
+        hidden: c_int,
+        hc_mult: c_int,
+        rms_eps: f32,
+        hc_eps: f32,
+        hc_post_alpha: f32,
+        sinkhorn_iters: c_int,
+        stream: u64,
+    ) -> c_int;
+
+    pub fn dsv4_exl3_mhc_post_collapse_norm_and_mixes(
+        x_bf16: u64,
+        residual_bf16: u64,
+        comb_f32: u64,
+        post_f32: u64,
+        pre_f32: u64,
+        norm_w_bf16: u64,
+        residual_out_bf16: u64,
+        layer_input_bf16: u64,
+        hc_fn_f32: u64,
+        hc_scale_f32: u64,
+        hc_base_f32: u64,
+        out_pre_f32: u64,
+        out_post_f32: u64,
+        out_comb_f32: u64,
+        mhc_part_f32: u64,
+        mhc_counter_i32: u64,
+        mix_part_f32: u64,
+        mix_counter_u32: u64,
+        rows: c_int,
+        hidden: c_int,
+        hc_mult: c_int,
+        rms_eps: f32,
+        hc_eps: f32,
+        hc_post_alpha: f32,
+        sinkhorn_iters: c_int,
+        stream: u64,
+    ) -> c_int;
+
+    pub fn dsv4_exl3_mhc_compute_mixes_tp2_part(
+        residual_bf16: u64,
+        hc_fn_local_f32: u64,
+        out_part_f32: u64,
+        part_ws_f32: u64,
+        counter_u32: u64,
+        rows: c_int,
+        hidden: c_int,
+        hc_mult: c_int,
+        tp_rank: c_int,
+        stream: u64,
+    ) -> c_int;
+
+    pub fn dsv4_exl3_mhc_sinkhorn_finalize_hc4(
+        reduced_part_f32: u64,
+        hc_scale_f32: u64,
+        hc_base_f32: u64,
+        out_pre_f32: u64,
+        out_post_f32: u64,
+        out_comb_f32: u64,
+        rows: c_int,
+        hidden: c_int,
+        rms_eps: f32,
+        hc_eps: f32,
+        hc_post_alpha: f32,
+        sinkhorn_iters: c_int,
+        stream: u64,
+    ) -> c_int;
+
+    pub fn dsv4_exl3_mhc_post_collapse_norm_and_mixes_tp2_part(
+        x_bf16: u64,
+        residual_bf16: u64,
+        comb_f32: u64,
+        post_f32: u64,
+        pre_f32: u64,
+        norm_w_bf16: u64,
+        residual_out_bf16: u64,
+        layer_input_bf16: u64,
+        hc_fn_local_f32: u64,
+        out_part_f32: u64,
+        mhc_part_f32: u64,
+        mhc_counter_i32: u64,
+        mix_part_f32: u64,
+        mix_counter_u32: u64,
+        rows: c_int,
+        hidden: c_int,
+        hc_mult: c_int,
+        tp_rank: c_int,
+        rms_eps: f32,
+        stream: u64,
+    ) -> c_int;
+
+    pub fn dsv4_exl3_mhc_head_collapse(
+        residual_bf16: u64,
+        hc_head_fn_f32: u64,
+        hc_head_scale_f32: u64,
+        hc_head_base_f32: u64,
+        out_bf16: u64,
+        rows: c_int,
+        hidden: c_int,
+        hc_mult: c_int,
+        rms_eps: f32,
+        hc_eps: f32,
+        stream: u64,
+    ) -> c_int;
+
+    pub fn dsv4_exl3_mhc_broadcast_input(
+        x_bf16: u64,
+        residual_bf16: u64,
+        rows: c_int,
+        hc_mult: c_int,
+        hidden: c_int,
+        stream: u64,
+    ) -> c_int;
+
+    pub fn dsv4_exl3_mhc_post_update(
+        x_bf16: u64,
+        residual_bf16: u64,
+        comb_f32: u64,
+        post_f32: u64,
+        residual_out_bf16: u64,
+        rows: c_int,
+        hc_mult: c_int,
+        hidden: c_int,
+        stream: u64,
+    ) -> c_int;
+
+    pub fn dsv4_exl3_mhc_post_update_and_mixes_fp8(
+        x_bf16: u64,
+        residual_bf16: u64,
+        comb_f32: u64,
+        post_f32: u64,
+        residual_out_bf16: u64,
+        hc_fn_fp8: u64,
+        hc_fn_scale_f32: u64,
+        hc_scale_f32: u64,
+        hc_base_f32: u64,
+        out_pre_f32: u64,
+        out_post_f32: u64,
+        out_comb_f32: u64,
+        rows: c_int,
+        hidden: c_int,
+        hc_mult: c_int,
+        rms_eps: f32,
+        hc_eps: f32,
+        hc_post_alpha: f32,
+        sinkhorn_iters: c_int,
+        stream: u64,
+    ) -> c_int;
+
+    pub fn dsv4_exl3_mhc_stream_mean_pack(
+        res_bf16: u64,
+        dst_concat_bf16: u64,
+        rows: c_int,
+        hc_mult: c_int,
+        hidden: c_int,
+        tap_idx: c_int,
+        num_taps: c_int,
+        stream: u64,
+    ) -> c_int;
+
+    pub fn dsv4_exl3_mhc_collapse_norm(
+        residual_bf16: u64,
+        pre_f32: u64,
+        norm_w_bf16: u64,
+        layer_input_bf16: u64,
+        rows: c_int,
+        hidden: c_int,
+        hc_mult: c_int,
+        eps: f32,
+        stream: u64,
+    ) -> c_int;
+
+    pub fn dsv4_exl3_rms_norm(
+        x_bf16: u64,
+        w_bf16: u64,
+        out_bf16: u64,
+        rows: c_int,
+        hidden: c_int,
+        eps: f32,
+        stream: u64,
+    ) -> c_int;
+
+    pub fn dsv4_exl3_rms_norm_split_pair(
+        packed_bf16: u64,
+        packed_stride: c_int,
+        w0_bf16: u64,
+        out0_bf16: u64,
+        d0: c_int,
+        w1_bf16: u64,
+        out1_bf16: u64,
+        d1: c_int,
+        rows: c_int,
+        eps: f32,
+        stream: u64,
+    ) -> c_int;
+
+    pub fn dsv4_exl3_rms_norm_split_pair_tail(
+        packed_bf16: u64,
+        packed_stride: c_int,
+        w0_bf16: u64,
+        out0_bf16: u64,
+        d0: c_int,
+        w1_bf16: u64,
+        out1_bf16: u64,
+        d1: c_int,
+        out2_bf16: u64,
+        d2: c_int,
+        rows: c_int,
+        eps: f32,
+        stream: u64,
+    ) -> c_int;
+
+    pub fn dsv4_exl3_embed_lookup(
+        token_ids: u64,
+        ids_i64: c_int,
+        table_bf16: u64,
+        out_bf16: u64,
+        rows: c_int,
+        vocab_size: c_int,
+        hidden: c_int,
+        stream: u64,
+    ) -> c_int;
+
+    pub fn dsv4_exl3_swiglu_clamp(
+        gate_up_bf16: u64,
+        out_bf16: u64,
+        rows: c_int,
+        inter: c_int,
+        limit: f32,
+        stream: u64,
+    ) -> c_int;
+
+    pub fn dsv4_exl3_bf16_add_inplace(
+        dst_bf16: u64,
+        src_bf16: u64,
+        num_elems: usize,
+        stream: u64,
+    ) -> c_int;
+
+    pub fn dsv4_exl3_bf16_add_row_reduce_lse(
+        base_bf16: u64,
+        bias_bf16: u64,
+        out_argmax_i32: u64,
+        out_max_f32: u64,
+        out_lse_f32: u64,
+        rows: c_int,
+        cols: c_int,
+        vocab_offset: c_int,
+        stream: u64,
+    ) -> c_int;
+}

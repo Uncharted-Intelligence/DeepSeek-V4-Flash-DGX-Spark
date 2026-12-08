@@ -1,0 +1,76 @@
+dsv4-recipe
+Copyright (c) 2026 Uncharted Intelligence
+
+This product includes software developed by Uncharted Intelligence
+(Apache License, Version 2.0).
+
+See THIRD_PARTY.md and third_party/LICENSES/ for third-party attributions,
+including:
+
+- ExLlamaV3 (MIT License, Copyright (c) 2025 Turboderp;
+  https://github.com/turboderp-org/exllamav3, revision
+  1a572759cac402190a9a2b4e0d2cd0bed08c0896): EXL3 trellis format, mcg/mul1
+  codebooks, and 128-element Hadamard transform design used in crates/dsv4-exl3
+  and crates/dsv4-loader (third_party/LICENSES/exllamav3-MIT.txt).
+
+- Marlin and vLLM (Apache License, Version 2.0, Copyright (C) Marlin.2024
+  Elias Frantar; Neural Magic; vLLM contributors; Marlin revision
+  1f25790bdd49fba53106164a24666dade68d7c90 / vLLM revision
+  752a3a504485790a2e8491cacbb35c137339ad34): marlin_fp8_dequant BF16
+  dequantization / 2^120 exponent-bias technique adapted from
+  csrc/libtorch_stable/quantization/marlin/dequant.h in crates/dsv4-exl3 and
+  crates/dsv4-loader, deepseek_yarn scaling in crates/dsv4-attn/src/rope.rs,
+  and vllm:* Prometheus metric names in crates/dsv4-core and crates/dsv4-server.
+
+- b12x / SparkInfer / RoCEnante (Apache License, Version 2.0, Luke Alonso and
+  Local Inference Lab contributors; https://github.com/local-inference-lab/b12x,
+  revision b58f34eaf978277621efced6678e6713fd7122e4): adapted
+  crates/dsv4-comm/csrc/roce_proxy.c (derived from
+  b12x/comm/roce/_roce_proxy.c, modified by Uncharted Intelligence), and design
+  inspiration for stage_release_fence (exl3_common.cuh), SM121a MoE scheduling
+  in crates/dsv4-exl3, Green Context / PDL patterns in crates/dsv4-cuda, and
+  device-initiated RoCEv2 collective design in crates/dsv4-comm.
+
+- TensorFold (Apache License, Version 2.0, Copyright 2026 TensorFold
+  contributors; https://github.com/ashhart/TensorFold, revision
+  4325322f10fea6f61a73a532b63a6eb677bff9f0): dsv4_l2pf_kernel L2 prefetch
+  design pattern in crates/dsv4-cuda/csrc/dsv4_cuda_shims.cu and rank-local
+  greedy argmax design inspiration in crates/dsv4-comm/csrc/roce_argmax.cu.
+  (The wfmt container and e2m3rel32 packing are Uncharted Intelligence's own;
+  E2M3 is the standard 6-bit element encoding.)
+
+- DeepSeek V4 Flash (MIT License, Copyright (c) 2023 DeepSeek;
+  https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash-0731, revision
+  7872f01b1d1fe23eabc4c98b48bffcef5a386062): model architecture,
+  YaRN/Sparse MLA/SWA (inference/model.py) in crates/dsv4-attn, mHC/router
+  formulation in crates/dsv4-exl3, built-in 3-layer MTP speculative
+  architecture (DSpark), DeepSeek V4 chat/DSML formatting ported from
+  encoding/encoding_dsv4.py in crates/dsv4-loader and crates/dsv4-server, and
+  the eight unmodified fixture files (test_input_1.json..test_input_4.json,
+  test_output_1.txt..test_output_4.txt) in crates/dsv4-loader/tests/fixtures/
+  copied verbatim under the MIT License from encoding/tests/ at commit
+  7872f01b1d1fe23eabc4c98b48bffcef5a386062
+  (third_party/LICENSES/deepseek-MIT.txt). Pinned weights
+  uncharted-intelligence/DeepSeek-V4-Flash-0731-EXL3-K2-calibrated-v1-fp6 are
+  based on deepseek-ai/DeepSeek-V4-Flash-0731 (MIT License;
+  third_party/LICENSES/deepseek-MIT.txt), with intermediate 2-bit EXL3
+  routed-expert quantization attributed to wrldsuksgo2mars / T.J. Purtell
+  (DeepSeek-V4-Flash-0731-EXL3-K2-calibrated-v1), whose original model card,
+  license grant, and calibration corpus details cannot be independently verified
+  from public sources. Uncharted Intelligence supplies the FP6 (e2m3rel32)
+  dense overlay (fp6/). dspark_conf_feat_head.npz is excluded from the 18-entry
+  model.sha256 manifest and is optionally loaded locally by dsv4-loader when
+  present in the model directory (scripts/download.sh fetches the full pinned
+  Hugging Face snapshot and verifies the 18 files listed in model.sha256).
+
+- ForeSpark (method): ConfGate (crates/dsv4-model/src/drafter/confgate.rs) is
+  an independent clean-room Rust implementation inspired by the ForeSpark
+  adaptive draft-depth method (arXiv:2611.13442), and uses no code or data from
+  facebookresearch/ForeSpark (CC BY-NC 4.0).
+
+- Sinkhorn-Knopp iterative normalization, and SplitMix64 / FNV-1a / FxHash
+  hashing utilities.
+
+- bench/data/purrformance.txt (Apache License, Version 2.0, Copyright (c) 2026
+  Uncharted Intelligence): authored in-house by the Uncharted Intelligence team
+  on 2026-12-06 with no external upstream source.
