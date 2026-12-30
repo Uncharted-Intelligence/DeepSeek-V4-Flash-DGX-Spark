@@ -7,6 +7,8 @@ Pinned base images and checkpoint revisions are in [`upstream.lock`](upstream.lo
 Full API, configuration, benchmark, and verification details are in
 [`docs/reference.md`](docs/reference.md).
 
+Read [how we built and benchmarked the Rust and CUDA engine for DeepSeek V4 Flash on DGX Spark](https://www.unchartedintelligence.ai/blog/deepseek-v4-flash-on-dgx-spark).
+
 ## Requirements
 
 - DGX Spark (GB10), Docker with BuildKit and NVIDIA container runtime
